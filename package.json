@@ -1,0 +1,14 @@
+{
+  "name": "career-caddy-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cypress prod canary for Career Caddy. Runs after every Deploy succeeds; nonzero exit signals prod is broken.",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "canary": "cypress run --spec 'cypress/e2e/canary.cy.js'"
+  },
+  "devDependencies": {
+    "cypress": "^13.17.0"
+  }
+}
