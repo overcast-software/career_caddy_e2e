@@ -1,13 +1,13 @@
 # career_caddy_e2e
 
-Cypress prod canary for [Career Caddy](https://github.com/overcast-software/career_caddy).
+Cypress canary for [Career Caddy](https://github.com/overcast-software/career_caddy).
 
 ## Purpose
 
-After every Deploy succeeds, this suite runs against the public URL
-and asserts that the user-visible surface is alive. If anything goes
-red, the run exits nonzero — the deploy-cease layer reads that and
-halts further rollouts.
+Fires from the parent repo's `scripts/git-hooks/pre-push` against
+the staging deployment (`cc.dev` by default) before any push to
+`main`. Nonzero exit blocks the push so a broken staging state
+can't escalate into a prod deploy.
 
 This is **not** a unit-test substitute. It catches the class of
 failure that unit + integration tests miss: reverse-proxy misroute,
@@ -22,24 +22,36 @@ npm ci
 npm run canary
 ```
 
-Defaults to `https://careercaddy.online`. Point at any other
+Defaults to `https://careercaddy.dev`. Point at any other
 deployment via env:
 
 ```
-CYPRESS_BASE_URL=https://my.example.com npm run canary
+CYPRESS_BASE_URL=http://localhost:4200 npm run canary
 ```
 
-Self-hosters: this works against any Career Caddy deployment. The
-specs only depend on public routes (`/`, `/login`, `/docs`,
+Self-hosters: works against any Career Caddy deployment. The specs
+only depend on public routes (`/`, `/login`, `/docs`,
 `/api/v1/healthcheck/`, `/api/v1/initialize/`) and rely on no demo
 data or stored credentials.
 
-## Run in CI
+## Use as a pre-push gate
 
-The parent repo's `.github/workflows/canary-prod.yml` triggers this
-suite on `workflow_run` after `Deploy` completes successfully. The
-workflow is opt-in: it skips cleanly when `secrets.PROD_BASE_URL`
-is unset, so forks see no red CI for infra they don't own.
+From the parent repo, one-time:
+
+```
+make install-hooks
+```
+
+That wires `scripts/git-hooks/` as the active hooks directory. From
+then on, `git push` to `main` runs the canary against cc.dev first.
+Bypass for one push with:
+
+```
+CC_SKIP_CANARY=1 git push
+```
+
+(Use sparingly — that's the "I know cc.dev is red for an unrelated
+reason and I need to ship anyway" escape hatch.)
 
 ## Adding a spec
 
@@ -58,8 +70,7 @@ is unset, so forks see no red CI for infra they don't own.
 - Specs are JS (not TS) until the suite is big enough to justify the
   toolchain bump.
 - Timeouts on the generous side because Ember boot + JSON:API
-  round-trip is slower than a typical SPA, and prod traffic
-  sometimes hiccups.
+  round-trip is slower than a typical SPA.
 
 ## License
 
