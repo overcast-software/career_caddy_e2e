@@ -36,15 +36,18 @@ describe(`prod canary @ ${baseUrl}`, () => {
       expect(res.headers['content-type'], 'content-type').to.include(
         'application/json',
       );
-      expect(res.body, 'body').to.have.property('status');
+      // healthcheck returns {healthy, bootstrap_open, registration_open}
+      expect(res.body, 'healthy flag').to.have.property('healthy', true);
     });
   });
 
-  it('GET /api/v1/initialize/ reports bootstrap closed', () => {
+  it('GET /api/v1/initialize/ reports initialization complete', () => {
     cy.request('/api/v1/initialize/').then((res) => {
       expect(res.status, 'status code').to.eq(200);
-      expect(res.body, 'bootstrap state').to.have.property(
-        'bootstrap_open',
+      // initialize returns {initialization_needed, status}; bootstrap_open
+      // lives on /healthcheck/, not here.
+      expect(res.body, 'init state').to.have.property(
+        'initialization_needed',
         false,
       );
     });
