@@ -6,7 +6,11 @@
   "scripts": {
     "cy:open": "cypress open",
     "cy:run": "cypress run",
-    "canary": "cypress run --spec 'cypress/e2e/canary.cy.js'"
+    "canary": "cypress run --spec 'cypress/e2e/canary.cy.js'",
+    "smoke:tier1": "cypress run --spec 'cypress/e2e/canary.cy.js,cypress/e2e/tier1_*.cy.js'",
+    "smoke:tier2:api": "cypress run --spec 'cypress/e2e/tier2_*.cy.js'",
+    "smoke:mcp": "node scripts/mcp-smoke.mjs",
+    "smoke:tier3": "cypress run --spec 'cypress/e2e/tier3_*.cy.js'"
   },
   "devDependencies": {
     "cypress": "^13.17.0"
