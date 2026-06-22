@@ -53,15 +53,53 @@ CC_SKIP_CANARY=1 git push
 (Use sparingly — that's the "I know cc.dev is red for an unrelated
 reason and I need to ship anyway" escape hatch.)
 
+## Smoke tiers
+
+The `canary` (above) is the pre-push gate and stays narrow. The
+**smoke** scripts are the post-deploy / demo-readiness suite — run after
+every Deploy, on a 30-min schedule, and on demand via `make smoke` from
+the parent repo. They are organized in tiers by what they need:
+
+| Tier | npm script | Needs | Gating |
+|------|------------|-------|--------|
+| 1 — public | `smoke:tier1` | nothing | hard-fail |
+| 2 — operator (MCP handshake) | `smoke:mcp` | `CC_API_TOKEN` | hard-fail (self-skips without token) |
+| 2 — operator (authed API) | `smoke:tier2:api` | `CC_API_TOKEN` | hard-fail (self-skips without token) |
+| 3 — adjacent | `smoke:tier3` | nothing | **warn-only**, never gates |
+
+- **Tier 1** extends the canary: a shallow MCP 401-challenge, the api
+  subdomain healthcheck, and a real SPA-boot check. Credential-free, so
+  it remains the self-hoster contract.
+- **Tier 2** is operator-only. `scripts/mcp-smoke.mjs` walks the full
+  MCP `initialize → tools/list` handshake — the check that surfaces the
+  2026-06-22 verify-flap outage (a 200 handshake then a 401 on the next
+  call). It self-skips (exit 0) when `CC_API_TOKEN` is unset; the
+  Cypress Tier 2 spec self-skips via `describe.skip`.
+- **Tier 3** pings adjacent, non-cc resources (metabase; plane later).
+  These are out of cc's repair lane — informational only, never fail a
+  deploy. Run by the scheduled workflow's `adjacent` job with
+  `continue-on-error`; not run by `make smoke`.
+
+Env overrides (all `CYPRESS_*` map to `Cypress.env(...)`):
+`CYPRESS_BASE_URL`, `CYPRESS_API_URL`, `CYPRESS_MCP_URL` /
+`MCP_URL` (for the script), `CYPRESS_CC_API_TOKEN` / `CC_API_TOKEN`,
+`CYPRESS_METABASE_URL`.
+
 ## Adding a spec
 
-1. New file under `cypress/e2e/<topic>.cy.js`.
+1. New file under `cypress/e2e/<topic>.cy.js`. Tier-1 specs are named
+   `tier1_*.cy.js`, Tier-2 `tier2_*.cy.js`, Tier-3 `tier3_*.cy.js` so the
+   `--spec` globs in `package.json` pick them up. The pre-push `canary`
+   script stays pinned to `canary.cy.js` only — new tiers never widen the
+   push gate.
 2. One `describe` per topic; one `it` per failure mode you're
    pinning. Reference the incident in a leading comment.
-3. Public surface only. Anything that needs auth or fixtures belongs
-   in a follow-on suite (not built yet).
+3. Anything that needs auth gates itself on `CC_API_TOKEN`
+   (`(token ? describe : describe.skip)`) so Tier 1 stays credential-free.
 4. Prefer `cy.request` for pure API assertions and `cy.visit` for
-   real-browser rendering. Use both when relevant.
+   real-browser rendering. Use both when relevant. For non-HTTP or
+   streaming handshakes (e.g. MCP), a standalone `scripts/*.mjs` is
+   cleaner than a spec — see `scripts/mcp-smoke.mjs`.
 
 ## Conventions
 
