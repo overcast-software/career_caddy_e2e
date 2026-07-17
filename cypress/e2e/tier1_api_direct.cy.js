@@ -1,12 +1,16 @@
-// Tier 1 — API on its own subdomain (credential-free).
+// Tier 1 — API reachable at the apex (credential-free).
 //
-// canary.cy.js hits /api/v1/healthcheck/ through the frontend origin
-// (careercaddy.online proxies /api/* to the api container). This spec
-// hits api.careercaddy.online DIRECTLY, so it catches a broken api
-// subdomain — its own cert, its own Caddy site block — independently of
-// the SPA proxy. Either path going dark would break a demo.
+// The api.careercaddy.online subdomain was retired at the GCP cutover;
+// the apex careercaddy.online now serves /api same-origin. This spec
+// hits /api/v1/healthcheck/ on the apiUrl host directly (overridable via
+// API_URL to target an alternate deployment).
+//
+// NOTE: with the dedicated api subdomain gone, against the default apex
+// host this now exercises the same origin+path as canary.cy.js's
+// healthcheck spec — a candidate to consolidate into canary. Kept for
+// now so an API_URL override can still smoke an alternate host.
 
-const apiUrl = Cypress.env('API_URL') || 'https://api.careercaddy.online';
+const apiUrl = Cypress.env('API_URL') || 'https://careercaddy.online';
 
 describe(`tier1 api subdomain @ ${apiUrl}`, () => {
   it('GET /api/v1/healthcheck/ returns healthy', () => {

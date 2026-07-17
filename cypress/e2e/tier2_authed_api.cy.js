@@ -11,7 +11,7 @@
 // We assert only the status (what the verifier cares about); we do NOT
 // assert a body shape, to stay robust across serializer changes.
 
-const apiUrl = Cypress.env('API_URL') || 'https://api.careercaddy.online';
+const apiUrl = Cypress.env('API_URL') || 'https://careercaddy.online';
 const token = Cypress.env('CC_API_TOKEN');
 
 (token ? describe : describe.skip)(`tier2 authed api @ ${apiUrl}`, () => {
