@@ -1,10 +1,11 @@
 // Tier 1 — public MCP liveness (credential-free).
 //
-// The public MCP (mcp.careercaddy.online) is auth-gated: every request
-// needs a `Bearer jh_*` key. An unauthenticated request must come back
-// 401 with a WWW-Authenticate challenge — that proves the server is
-// mounted and the auth layer is wired, i.e. it's NOT a 502 (container
-// down), 404 (route gone), or a Caddy misroute to the apex.
+// The public MCP is served same-origin at the apex (careercaddy.online/mcp;
+// the mcp.careercaddy.online subdomain was retired at the GCP cutover). It
+// is auth-gated: every request needs a `Bearer jh_*` key. An
+// unauthenticated request must come back 401 with a WWW-Authenticate
+// challenge — that proves the server is mounted and the auth layer is
+// wired, i.e. it's NOT a 502 (container down) or 404 (route gone).
 //
 // This is the SHALLOW check. The docker healthcheck already accepts a
 // bare 401 as "up", which is exactly why it was blind to the 2026-06-22
@@ -12,7 +13,7 @@
 // after a transient /me/ flap). Catching that class needs the full
 // authenticated handshake — see scripts/mcp-smoke.mjs (Tier 2).
 
-const mcpUrl = Cypress.env('MCP_URL') || 'https://mcp.careercaddy.online/mcp';
+const mcpUrl = Cypress.env('MCP_URL') || 'https://careercaddy.online/mcp';
 
 describe(`tier1 mcp liveness @ ${mcpUrl}`, () => {
   it('unauthenticated initialize returns a 401 auth challenge', () => {

@@ -21,7 +21,9 @@
 // Credential-free safe: no CC_API_TOKEN -> print a skip notice, exit 0.
 // Self-hosters never go red on a check they can't run.
 
-const MCP_URL = process.env.MCP_URL || 'https://mcp.careercaddy.online/mcp';
+// Apex same-origin /mcp (the mcp.careercaddy.online subdomain was retired
+// at the GCP cutover). Override MCP_URL to smoke an alternate host.
+const MCP_URL = process.env.MCP_URL || 'https://careercaddy.online/mcp';
 const TOKEN = process.env.CC_API_TOKEN;
 const PROTOCOL_VERSION = '2025-06-18';
 const LEG_TIMEOUT_MS = 15000;
