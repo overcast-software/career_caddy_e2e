@@ -21,6 +21,12 @@ describe(`tier1 mcp liveness @ ${mcpUrl}`, () => {
       url: mcpUrl,
       method: 'POST',
       failOnStatusCode: false,
+      // The mcp Cloud Run service scales to zero, so the first request after an
+      // idle period pays a cold start (JVM/uv boot + startup probe) that can far
+      // exceed Cypress's 30s responseTimeout — the scheduled/deploy smoke hits it
+      // cold and flakes. Wait out the cold start; a real outage (502/404) still
+      // returns fast and fails the status assertion below.
+      timeout: 120000,
       headers: { Accept: 'application/json, text/event-stream' },
       body: {
         jsonrpc: '2.0',
