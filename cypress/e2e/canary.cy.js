@@ -1,6 +1,7 @@
 // Pre-push canary. Fires from `scripts/git-hooks/pre-push` against
-// cc.dev before any push to main. Nonzero exit blocks the push so
-// a broken staging state can't escalate into a prod deploy.
+// the deployment CYPRESS_BASE_URL names, before any push to main.
+// Nonzero exit blocks the push so a broken staging state can't
+// escalate into a prod deploy.
 //
 // Coverage today is intentionally narrow: prove the public surface
 // is alive and the API is reachable through the reverse proxy. The
