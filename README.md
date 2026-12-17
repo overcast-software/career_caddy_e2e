@@ -5,7 +5,7 @@ Cypress canary for [Career Caddy](https://github.com/overcast-software/career_ca
 ## Purpose
 
 Fires from the parent repo's `scripts/git-hooks/pre-push` against
-the staging deployment (`cc.dev` by default) before any push to
+whatever deployment `CYPRESS_BASE_URL` names, before any push to
 `main`. Nonzero exit blocks the push so a broken staging state
 can't escalate into a prod deploy.
 
@@ -17,15 +17,10 @@ exactly the kind of thing this exists to surface.
 
 ## Run locally
 
+There is no default target. Name the deployment via env:
+
 ```
 npm ci
-npm run canary
-```
-
-Defaults to `https://careercaddy.dev`. Point at any other
-deployment via env:
-
-```
 CYPRESS_BASE_URL=http://localhost:4200 npm run canary
 ```
 
@@ -43,15 +38,16 @@ make install-hooks
 ```
 
 That wires `scripts/git-hooks/` as the active hooks directory. From
-then on, `git push` to `main` runs the canary against cc.dev first.
-Bypass for one push with:
+then on, `git push` to `main` runs the canary first against whatever
+`CYPRESS_BASE_URL` names. With that variable unset the hook skips the
+canary and says so. Bypass for one push with:
 
 ```
 CC_SKIP_CANARY=1 git push
 ```
 
-(Use sparingly — that's the "I know cc.dev is red for an unrelated
-reason and I need to ship anyway" escape hatch.)
+(Use sparingly — that's the "I know the target is red for an
+unrelated reason and I need to ship anyway" escape hatch.)
 
 ## Smoke tiers
 
